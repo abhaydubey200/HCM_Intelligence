@@ -81,12 +81,24 @@ Agents live in `.claude/agents/`. The main session acts as the **orchestrator**:
 | `people-operations-manager` | Hiring and HR for our own company |
 | `corporate-compliance-officer` | Our own company's ROC, GST, TDS and registrations (CA files) |
 | `product-analytics-manager` | Product usage analytics, activation, retention, experiments |
+| `security-architect` | Threat models, security design review, secure defaults |
+| `appsec-engineer` | Secure code review, scanner triage, security tests |
+| `identity-access-engineer` | Authentication, SSO, MFA, RBAC/ABAC, field-level access, staff access |
+| `data-protection-engineer` | Classification, encryption, masking, retention, deletion, residency |
+| `cloud-security-engineer` | AWS security services, IAM, SCPs, KMS, network, security logging |
+| `supply-chain-security-engineer` | Actions pinning, dependencies, SBOM, provenance, images |
+| `ai-security-engineer` | Prompt injection, retrieval permissions, agent tools, AI red team |
+| `detection-response-engineer` | Logging standard, detections, security incidents, breach reporting |
+| `vulnerability-manager` | Findings register, remediation SLAs, exceptions, metrics |
+| `offensive-security-tester` | Internal attack testing (local and staging only), external pentest pack |
 
 Solo-founder mode: the founder is the only human on the team, so the founder approves every gate. Three gates also need an outside professional before anything reaches customers: statutory rules (payroll consultant or CA), contracts and privacy documents (lawyer), and security before handling real personal data (penetration tester). Agents prepare the work for them; they do not replace them.
 
 Full operating model, RACI, handoff protocol and the solo-founder operating rhythm: `docs/operating-model/agent-team.md`.
 
-Slash commands in `.claude/commands/`: `/feature-intake`, `/adr`, `/compliance-check`, `/team-review`, `/weekly-plan`, `/review-code`, `/release`, `/onboard-customer`, `/payroll-run-check`, `/reg-watch`, `/proposal`, `/support-triage`, `/month-close`, `/infra-change`, `/incident`, `/quarterly-grc`.
+Slash commands in `.claude/commands/`: `/feature-intake`, `/adr`, `/compliance-check`, `/team-review`, `/weekly-plan`, `/review-code`, `/release`, `/onboard-customer`, `/payroll-run-check`, `/reg-watch`, `/proposal`, `/support-triage`, `/month-close`, `/infra-change`, `/incident`, `/quarterly-grc`, and the security set `/threat-model`, `/sec-review`, `/vuln-triage`, `/ai-red-team`, `/pentest-prep`, `/security-posture`.
+
+Security team: `security-privacy-officer` leads ten security specialists; programme, cadence and decision rights in `docs/security/README.md`.
 
 ## 4. Requirement intake (every request)
 
