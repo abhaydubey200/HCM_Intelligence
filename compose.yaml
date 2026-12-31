@@ -1,0 +1,23 @@
+# Local development: PostgreSQL plus the API.  docker compose up -d
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hcm
+      POSTGRES_PASSWORD: hcm
+      POSTGRES_DB: hcm
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcm"]
+      interval: 5s
+      retries: 10
+  api:
+    build:
+      context: backend
+    environment:
+      HCM_ENVIRONMENT: local
+      HCM_DATABASE_URL: postgresql+psycopg://hcm:hcm@db:5432/hcm
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy

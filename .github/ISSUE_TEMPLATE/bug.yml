@@ -1,0 +1,17 @@
+name: Bug
+description: Something in the product does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "Steps, expected and actual result. No customer personal data; refer to records by ID."}
+    validations: {required: true}
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["P1 payroll, statutory deadline or data exposure", "P2 blocked for many users", "P3 single user or workaround", "P4 minor"]
+    validations: {required: true}
+  - type: input
+    id: module
+    attributes: {label: Module}

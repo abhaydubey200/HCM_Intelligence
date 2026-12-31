@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HCM Intelligence proposal deck</title>
+<style>
+:root{
+  --bg:#0A1020; --bg2:#0F1A33; --panel:#131F3B; --line:#24345C;
+  --ink:#EEF2FA; --mute:#9DAAC6; --dim:#6B7899;
+  --teal:#2CD3B8; --amber:#F4B23E; --rose:#F2706B; --blue:#6EA8FF;
+  --display:"Bahnschrift","Segoe UI",sans-serif; --body:"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(1200px 700px at 85% -10%,#18315E 0%,transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,#10324A 0%,transparent 60%),var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:96px 96px;opacity:.18;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.top{position:absolute;left:96px;right:96px;top:48px;display:flex;justify-content:space-between;align-items:center;
+  font:600 18px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.top .brand{color:var(--mute)} .top .brand b{color:var(--teal);font-weight:700}
+.bar{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.bartrack{position:absolute;left:0;right:0;bottom:0;height:6px;background:#16223F}
+.main{position:absolute;left:96px;right:96px;top:120px;bottom:72px;display:flex;flex-direction:column}
+.kicker{font:700 20px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+h1{font:700 56px/1.08 var(--display);letter-spacing:-.01em;margin-bottom:34px;max-width:1600px}
+.a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.f{animation:fade .9s ease both;animation-delay:calc(var(--d,0)*1s)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*1s);transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* cards */
+.cards{display:grid;gap:22px;flex:1;align-content:start}
+.card{background:linear-gradient(180deg,#152446,#111C36);border:1px solid var(--line);border-radius:18px;padding:26px 28px;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--teal)}
+.card h3{font:700 27px/1.2 var(--display);margin-bottom:10px}
+.card p{font:400 21px/1.42 var(--body);color:var(--mute)}
+.cards.c1 .card{padding:18px 28px}.cards.c1 .card h3{font-size:28px;margin-bottom:4px}
+.cards.c4 .card h3{font-size:23px}.cards.c4 .card p{font-size:18px}
+.cards.c5 .card{padding:20px 20px}.cards.c5 .card h3{font-size:22px}.cards.c5 .card p{font-size:17px}
+.card.alt:before{background:var(--amber)} .card.neg:before{background:var(--rose)}
+
+/* cover */
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 160px}
+.cover .tag{font:700 22px var(--display);letter-spacing:.3em;color:var(--teal);text-transform:uppercase;margin-bottom:28px}
+.cover h1{font-size:132px;margin-bottom:28px;background:linear-gradient(90deg,#fff,#BFD6FF);-webkit-background-clip:text;color:transparent}
+.cover .sub{font:400 40px/1.3 var(--body);color:var(--ink);max-width:1400px;margin-bottom:56px}
+.cover .meta{font:600 22px var(--display);letter-spacing:.08em;color:var(--mute);border-top:2px solid var(--line);padding-top:26px;max-width:1500px}
+.rings{position:absolute;right:-220px;top:50%;width:900px;height:900px;margin-top:-450px}
+.rings span{position:absolute;inset:0;border:2px solid var(--line);border-radius:50%}
+.rings span:nth-child(2){inset:120px;border-color:#2A4170}.rings span:nth-child(3){inset:240px;border-color:var(--teal);opacity:.6}
+.rings span:nth-child(4){inset:360px;background:radial-gradient(circle,#2CD3B833,transparent 70%);border:none}
+
+/* chapter */
+.chap{position:absolute;inset:0;display:flex;align-items:center;padding:0 160px;gap:80px}
+.chap .num{font:700 300px/1 var(--display);color:transparent;-webkit-text-stroke:3px var(--teal);opacity:.9}
+.chap h2{font:700 84px/1.05 var(--display);margin-bottom:24px}
+.chap p{font:400 34px/1.35 var(--body);color:var(--mute)}
+.chap .rule{height:4px;width:240px;background:var(--amber);margin-bottom:34px}
+
+/* agenda */
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:16px 60px}
+.agenda div{display:flex;gap:24px;align-items:center;font:500 30px var(--body);padding:16px 0;border-bottom:1px solid var(--line)}
+.agenda b{font:700 30px var(--display);color:var(--teal);width:56px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:30px}
+.stat{border-top:4px solid var(--teal);padding-top:28px}
+.stat:nth-child(2){border-color:var(--blue)}.stat:nth-child(3){border-color:var(--amber)}.stat:nth-child(4){border-color:var(--rose)}
+.stat .big{font:700 104px/1 var(--display);margin-bottom:22px}
+.stat .lbl{font:500 27px/1.35 var(--body);margin-bottom:12px}
+.stat .src{font:600 18px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.verdict{margin-top:auto;font:500 30px/1.4 var(--body);color:var(--ink);border-left:5px solid var(--amber);padding:6px 0 6px 28px}
+
+/* quote */
+.quote{font:600 66px/1.2 var(--display);max-width:1600px;margin:40px 0 60px}
+.quote:before{content:"";display:block;width:120px;height:6px;background:var(--teal);margin-bottom:40px}
+.qsub{font:400 34px/1.45 var(--body);color:var(--mute);max-width:1550px;border-left:5px solid var(--amber);padding-left:30px}
+
+/* feature */
+.feat{display:grid;grid-template-columns:560px 1fr;gap:56px;flex:1}
+.feat .left{display:flex;flex-direction:column}
+.feat .code{font:700 150px/1 var(--display);color:transparent;-webkit-text-stroke:2.5px var(--teal);margin-bottom:10px}
+.feat .grp{font:700 19px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
+.feat h2{font:700 58px/1.05 var(--display);margin-bottom:20px}
+.feat .tl{font:400 28px/1.35 var(--body);color:var(--mute);margin-bottom:30px}
+.badges{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.badge{font:600 18px var(--display);letter-spacing:.06em;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);background:#111B33}
+.badge.r{border-color:var(--teal);color:var(--teal)}
+.why{margin-top:auto;background:#1A2340;border:1px solid #34406A;border-radius:16px;padding:24px 26px;font:400 22px/1.45 var(--body)}
+.why b{display:block;font:700 17px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.caps{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:20px}
+.cap{background:linear-gradient(180deg,#152446,#111C36);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.cap h3{font:700 26px/1.2 var(--display);margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.cap h3 i{font-style:normal;font:700 16px var(--display);color:var(--bg);background:var(--teal);border-radius:8px;padding:4px 9px}
+.cap p{font:400 21px/1.42 var(--body);color:var(--mute)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:22px 0;align-items:stretch;margin-top:10px}
+.step{display:flex;align-items:center}
+.step .box{width:var(--w);min-height:150px;background:linear-gradient(180deg,#16284D,#111C36);border:1px solid var(--line);border-radius:16px;padding:20px 20px;display:flex;flex-direction:column;justify-content:center}
+.step .box b{font:700 18px var(--display);color:var(--teal);letter-spacing:.1em;margin-bottom:8px}
+.step .box span{font:600 25px/1.25 var(--display)}
+.step .arr{width:42px;text-align:center;color:var(--amber);font:700 32px var(--display)}
+.note{margin-top:auto;font:400 27px/1.45 var(--body);color:var(--ink);background:#13203E;border-left:5px solid var(--amber);border-radius:0 14px 14px 0;padding:26px 32px}
+
+/* table */
+table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--body)}
+th{font:700 18px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--teal);text-align:left;padding:0 22px 16px;border-bottom:2px solid var(--teal)}
+td{font:400 22px/1.35 var(--body);color:var(--mute);padding:17px 22px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font:700 24px/1.3 var(--display);color:var(--ink)}
+tr:nth-child(even) td{background:#0F1931}
+table.small td{padding:11px 22px;font-size:20px} table.small td:first-child{font-size:22px}
+.tnote{margin-top:auto;font:400 21px/1.4 var(--body);color:var(--dim);padding-top:16px}
+
+/* timeline */
+.tl2{display:flex;flex-direction:column;gap:14px}
+.ti{display:grid;grid-template-columns:240px 1fr 180px;align-items:center;gap:30px;background:#111C36;border:1px solid var(--line);border-radius:14px;padding:20px 28px}
+.ti .d{font:700 30px var(--display);color:var(--amber)}
+.ti .t{font:500 27px/1.3 var(--body)}
+.ti .s{font:700 17px var(--display);letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:9px 0;border-radius:999px;border:1.5px solid var(--teal);color:var(--teal)}
+
+/* layers */
+.layers{display:flex;flex-direction:column;gap:12px;flex:1}
+.layer{display:grid;grid-template-columns:480px 1fr;align-items:center;border-radius:14px;padding:0 30px;flex:1;max-height:118px;border:1px solid var(--line);
+  background:linear-gradient(90deg,hsl(var(--h) 55% 22%),#111C36 60%)}
+.layer b{font:700 29px var(--display)} .layer span{font:400 23px/1.35 var(--body);color:var(--mute)}
+
+/* model */
+.model{position:relative;flex:1}
+.node{position:absolute;border-radius:16px;padding:16px 22px;border:1.5px solid var(--line);background:#132142}
+.node b{display:block;font:700 28px var(--display)} .node span{font:400 19px/1.35 var(--body);color:var(--mute)}
+.node.p{border-color:var(--teal)} .node.o{border-color:var(--amber)} .node.e{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chips i{font-style:normal;font:600 17px var(--display);padding:7px 12px;border-radius:999px;background:#0C1630;border:1px solid var(--line)}
+svg.links{position:absolute;inset:0;width:100%;height:100%}
+svg.links path{fill:none;stroke:#3A5288;stroke-width:3;stroke-dasharray:8 8}
+
+/* v2 layouts */
+.lhead{display:flex;gap:40px;align-items:center;margin-bottom:26px}
+.lhead .code{font:700 120px/1 var(--display);color:transparent;-webkit-text-stroke:2.5px var(--teal)}
+.lhead .grp{font:700 18px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.lhead h2{font:700 54px/1.05 var(--display);margin-bottom:8px}.lhead .tl{font:400 26px var(--body);color:var(--mute)}
+.lcols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;flex:1;margin-bottom:22px}
+.lcol{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:#101B35;display:flex;flex-direction:column;gap:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--c);padding-bottom:12px;margin-bottom:4px}
+.lh b{font:700 32px var(--display);color:var(--c)}.lh span{font:600 16px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.b1{--c:#6EA8FF}.b2{--c:#2CD3B8}.b3{--c:#F4B23E}
+.li{flex:1;display:flex;align-items:center;font:500 25px/1.3 var(--body);background:#14223F;border-radius:12px;padding:12px 18px;border-left:4px solid var(--c)}
+.acols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;flex:1}
+.acol{border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);background:#101B35}
+.acol .ah{font:700 22px var(--display);letter-spacing:.14em;text-transform:uppercase;padding-bottom:12px;border-bottom:3px solid var(--c);color:var(--c)}
+.pain{--c:#F2706B}.give{--c:#2CD3B8}.gain{--c:#F4B23E}
+.ai{flex:1;display:flex;align-items:center;font:500 24px/1.32 var(--body);background:#14223F;border-radius:12px;padding:10px 18px;border-left:4px solid var(--c)}
+.ev{font-size:20px;color:var(--mute);padding-top:18px}.ev b{color:var(--amber)}
+table.mx th{font-size:15px;letter-spacing:.06em;text-align:center;padding:0 6px 14px;vertical-align:bottom}
+table.mx th:first-child{text-align:left}
+table.mx td{text-align:center;font:700 34px/1 var(--display);padding:14px 6px}
+table.mx td:first-child{text-align:left;font:600 23px/1.2 var(--display);color:var(--ink);width:330px}
+table.mx .us{background:#123B3A !important;color:var(--teal);font:700 18px var(--display);letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:30px;margin-top:auto;padding-top:16px;font:500 19px var(--body);color:var(--mute);align-items:center}
+.legend i{font-style:normal;font:700 26px var(--display);margin-right:10px}.legend .lnote{flex-basis:100%;color:var(--dim);font-size:18px}
+.evs{display:grid;gap:24px;flex:1;grid-auto-rows:1fr}
+.evc{border:1px solid var(--line);border-radius:18px;padding:28px;background:linear-gradient(180deg,#152446,#111C36);display:flex;flex-direction:column;justify-content:center;border-top:5px solid var(--teal)}
+.evc:nth-child(3n+2){border-top-color:var(--amber)}.evc:nth-child(3n){border-top-color:var(--blue)}
+.evc .big{font:700 72px/1 var(--display);margin-bottom:16px}.evc .lbl{font:500 25px/1.35 var(--body);margin-bottom:14px}
+.evc .src{font:600 16px/1.35 var(--display);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+/* fill-the-frame overrides */
+.cards{grid-auto-rows:1fr;align-content:stretch}
+.card{display:flex;flex-direction:column;justify-content:center}
+.cards.n2 .card h3,.cards.n3 .card h3,.cards.n4 .card h3{font-size:38px;margin-bottom:16px}
+.cards.n2 .card p,.cards.n3 .card p,.cards.n4 .card p{font-size:29px}
+.cards.n5 .card h3,.cards.n6 .card h3{font-size:33px;margin-bottom:12px}
+.cards.n5 .card p,.cards.n6 .card p{font-size:25px}
+.cards.c1 .card h3{font-size:34px}.cards.c1 .card p{font-size:25px}
+.cards.c4 .card h3{font-size:28px}.cards.c4 .card p{font-size:22px}
+.cards.c5 .card h3{font-size:26px}.cards.c5 .card p{font-size:20px}
+.cap{display:flex;flex-direction:column;justify-content:center}
+.cap h3{font-size:29px}.cap p{font-size:23px}
+.flow{margin:auto 0}
+.step .box{min-height:210px}.step .box span{font-size:30px}.step .box b{font-size:20px}
+.tl2{flex:1;justify-content:space-evenly}
+.ti{padding:26px 32px}.ti .d{font-size:34px}.ti .t{font-size:30px}
+table.r3 td,table.r5 td,table.r6 td{padding:28px 22px;font-size:26px}
+table.r3 td:first-child,table.r5 td:first-child,table.r6 td:first-child{font-size:28px}
+table.r8 td{padding:20px 22px;font-size:24px} table.r8 td:first-child{font-size:25px}
+table.r12 td{padding:12px 22px;font-size:22px} table.r12 td:first-child{font-size:23px}
+th{font-size:20px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let SC=[];
+function chrome(s,i){
+  const pct=((i+1)/SC.length*100).toFixed(2);
+  return `<div class="grid"></div>
+  <div class="top f"><div class="brand"><b>HCM</b> Intelligence &nbsp;|&nbsp; ${esc(s.chapter)}</div><div>${i+1} / ${SC.length}</div></div>
+  <div class="bartrack"></div><div class="bar" style="width:${pct}%"></div>`;
+}
+const head=(s,d=0)=>`<div class="kicker a" style="--d:${d}">${esc(s.kicker||'')}</div><h1 class="a" style="--d:${d+.12}">${esc(s.title)}</h1>`;
+const R={
+ cover:s=>`<div class="rings f"><span></span><span></span><span></span><span></span></div>
+   <div class="cover"><div class="tag a">Product proposal</div><h1 class="a" style="--d:.15">${esc(s.title)}</h1>
+   <div class="sub a" style="--d:.4">${esc(s.subtitle)}</div><div class="meta a" style="--d:.7">${esc(s.meta)}</div></div>`,
+ chapter:s=>`<div class="chap"><div class="num a">${esc(s.num)}</div><div><div class="rule grow" style="--d:.25"></div>
+   <h2 class="a" style="--d:.3">${esc(s.title)}</h2><p class="a" style="--d:.5">${esc(s.sub)}</p></div></div>`,
+ agenda:s=>`<div class="main">${head({kicker:'Agenda',title:s.title})}<div class="agenda">${s.items.map((t,k)=>`<div class="a" style="--d:${.3+k*.07}"><b>${String(k+1).padStart(2,'0')}</b>${esc(t)}</div>`).join('')}</div></div>`,
+ cards:s=>{const c=s.cols||3;return `<div class="main">${head(s)}<div class="cards c${c} n${s.cards.length}" style="grid-template-columns:repeat(${c},1fr)">${s.cards.map((x,k)=>`<div class="card a ${/may not/i.test(x[0])?'neg':(k%2&&c<4?'alt':'')}" style="--d:${.3+k*(s.cards.length>8?.06:.12)}"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div></div>`},
+ stats:s=>`<div class="main">${head(s)}<div class="stats">${s.stats.map((x,k)=>`<div class="stat a" style="--d:${.3+k*.15}"><div class="big">${esc(x[0])}</div><div class="lbl">${esc(x[1])}</div><div class="src">Source: ${esc(x[2])}</div></div>`).join('')}</div>
+   <div class="verdict a" style="--d:1">We will not win by counting features. AI alone is no longer a differentiator.</div></div>`,
+ quote:s=>`<div class="main"><div class="kicker a">${esc(s.kicker)}</div><div class="quote a" style="--d:.15">${esc(s.statement)}</div><div class="qsub a" style="--d:.6">${esc(s.sub)}</div></div>`,
+ feature:s=>`<div class="main"><div class="feat"><div class="left">
+   <div class="code a">${esc(s.code)}</div><div class="grp a" style="--d:.1">${esc(s.group)}</div><h2 class="a" style="--d:.15">${esc(s.title)}</h2>
+   <div class="tl a" style="--d:.25">${esc(s.tagline)}</div>
+   <div class="badges a" style="--d:.35"><span class="badge">${esc(s.edition)}</span><span class="badge r">Release ${esc(s.release.replace('R',''))}</span></div>
+   <div class="why a" style="--d:1.2"><b>Why it matters</b>${esc(s.why)}</div></div>
+   <div class="caps">${s.caps.map((x,k)=>`<div class="cap a" style="--d:${.35+k*.1}"><h3><i>${k+1}</i>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div></div></div>`,
+ flow:s=>{const n=s.steps.length,per=n>7?5:n>5?Math.ceil(n/2):n;const w=Math.floor((1728-(per-1)*42)/per);
+   return `<div class="main">${head(s)}<div class="flow">${s.steps.map((t,k)=>`<div class="step a" style="--d:${.3+k*.1}"><div class="box" style="--w:${w}px"><b>${String(k+1).padStart(2,'0')}</b><span>${esc(t)}</span></div>${(k%per!==per-1&&k<n-1)?'<div class="arr">&rsaquo;</div>':''}</div>`).join('')}</div>
+   ${s.note?`<div class="note a" style="--d:${.4+n*.1}">${esc(s.note)}</div>`:''}</div>`},
+ table:s=>`<div class="main">${head(s)}<table class="r${s.rows.length}"><tr class="a" style="--d:.25">${s.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>
+   ${s.rows.map((r,k)=>`<tr class="a" style="--d:${.35+k*.08}">${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+   ${s.note?`<div class="tnote a" style="--d:${.5+s.rows.length*.08}">${esc(s.note)}</div>`:''}</div>`,
+ timeline:s=>`<div class="main">${head(s)}<div class="tl2">${s.items.map((x,k)=>`<div class="ti a" style="--d:${.3+k*.12}"><div class="d">${esc(x[0])}</div><div class="t">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
+   ${s.note?`<div class="tnote a" style="--d:1.2">${esc(s.note)}</div>`:''}</div>`,
+ layers:s=>`<div class="main">${head(s)}<div class="layers">${s.layers.map((x,k)=>`<div class="layer a" style="--d:${.3+k*.12};--h:${170+k*14}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div></div>`,
+ model:s=>`<div class="main">${head(s)}<div class="model">
+   <svg class="links f" style="--d:.9" viewBox="0 0 1728 700" preserveAspectRatio="none">
+     <path d="M300 120 C 420 120, 420 120, 520 120"/><path d="M1020 120 C 1120 120,1120 120,1200 120"/>
+     <path d="M770 205 C 770 260, 330 260, 330 330"/><path d="M770 205 L 770 330"/><path d="M770 205 C 770 260, 1210 260, 1210 330"/>
+     <path d="M330 470 C 330 520, 860 520, 860 560"/><path d="M1210 470 C 1210 520, 860 520, 860 560"/></svg>
+   <div class="node p a" style="--d:.3;left:0;top:40px;width:300px"><b>Person</b><span>The actual individual: identity, contacts, qualifications, skills</span></div>
+   <div class="node p a" style="--d:.45;left:520px;top:30px;width:500px"><b>Worker and work relationship</b><div class="chips"><i>Employee</i><i>Contractor</i><i>Intern</i><i>Temporary</i><i>Consultant</i><i>Contingent</i></div></div>
+   <div class="node e a" style="--d:.6;left:1200px;top:40px;width:528px"><b>Payroll relationship</b><span>The basis on which pay is calculated, per jurisdiction</span></div>
+   <div class="node e a" style="--d:.75;left:80px;top:330px;width:500px"><b>Employment and contracts</b><span>Legal relationship with a legal entity; compensation attached</span></div>
+   <div class="node e a" style="--d:.85;left:600px;top:330px;width:340px"><b>Assignment</b><span>Placement into a position or project; concurrent allowed</span></div>
+   <div class="node e a" style="--d:.95;left:960px;top:330px;width:500px"><b>Position</b><span>An organisational seat that can be filled or vacant</span></div>
+   <div class="node o a" style="--d:1.1;left:300px;top:560px;width:1128px"><b>Organisation</b><div class="chips"><i>Legal entity</i><i>Business unit</i><i>Department</i><i>Cost centre</i><i>Work location</i><i>Reporting lines</i></div></div>
+   </div></div>`
+};
+const SYM={N:['&#9679;','#2CD3B8','Native'],A:['&#9680;','#F4B23E','Add-on or higher tier'],P:['&#9675;','#6EA8FF','Via partner'],L:['&#9681;','#C9A66B','Limited'],X:['&ndash;','#55617F','Not found in public docs']};
+Object.assign(R,{
+ ladder:s=>{const col=(name,ed,items,cls,d)=>`<div class="lcol ${cls} a" style="--d:${d}"><div class="lh"><b>${name}</b><span>${ed}</span></div>${items.map((t,k)=>`<div class="li a" style="--d:${d+.1+k*.07}">${esc(t)}</div>`).join('')}</div>`;
+   return `<div class="main"><div class="lhead"><div class="code a">${esc(s.code)}</div><div><div class="grp a" style="--d:.1">${esc(s.group)} &nbsp;|&nbsp; ${esc(s.edition)} &nbsp;|&nbsp; Release ${esc(s.release.replace('R',''))}</div><h2 class="a" style="--d:.15">${esc(s.title)}</h2><div class="tl a" style="--d:.25">${esc(s.tagline)}</div></div></div>
+   <div class="lcols">${col('Basic','Essential and Starter',s.basic,'b1',.35)}${col('Advanced','Professional and Business',s.advanced,'b2',.6)}${col('Enterprise','Enterprise edition',s.enterprise,'b3',.85)}</div>
+   <div class="why a" style="--d:1.4"><b>Why it matters</b>${esc(s.why)}</div></div>`},
+ area:s=>`<div class="main">${head(s)}<div class="acols">
+   <div class="acol pain a" style="--d:.3"><div class="ah">Today's pain</div>${s.pain.map((t,k)=>`<div class="ai a" style="--d:${.4+k*.08}">${esc(t)}</div>`).join('')}</div>
+   <div class="acol give a" style="--d:.6"><div class="ah">What HCM Intelligence provides</div>${s.give.map((t,k)=>`<div class="ai a" style="--d:${.7+k*.08}">${esc(t)}</div>`).join('')}</div>
+   <div class="acol gain a" style="--d:.9"><div class="ah">Outcome we target</div>${s.gain.map((t,k)=>`<div class="ai a" style="--d:${1+k*.08}">${esc(t)}</div>`).join('')}</div></div>
+   ${s.evidence?`<div class="tnote a ev" style="--d:1.4"><b>Evidence:</b> ${esc(s.evidence)}</div>`:''}</div>`,
+ matrix:s=>`<div class="main">${head(s)}<table class="mx"><tr class="a" style="--d:.25"><th>Capability</th>${s.vendors.map((v,k)=>`<th class="${k===s.vendors.length-1?'us':''}">${esc(v)}</th>`).join('')}</tr>
+   ${s.rows.map((r,k)=>`<tr class="a" style="--d:${.35+k*.07}"><td>${esc(r[0])}</td>${r.slice(1).map((c,j)=>j===r.length-2?`<td class="us">${esc(c)}</td>`:`<td style="color:${SYM[c][1]}">${SYM[c][0]}</td>`).join('')}</tr>`).join('')}</table>
+   <div class="legend a" style="--d:1.1">${Object.values(SYM).map(x=>`<span><i style="color:${x[1]}">${x[0]}</i>${x[2]}</span>`).join('')}<span class="lnote">${esc(s.note||'')}</span></div></div>`,
+ evidence:s=>`<div class="main">${head(s)}<div class="evs" style="grid-template-columns:repeat(${s.items.length>4?3:s.items.length},1fr)">${s.items.map((x,k)=>`<div class="evc a" style="--d:${.3+k*.12}"><div class="big">${esc(x[0])}</div><div class="lbl">${esc(x[1])}</div><div class="src">${esc(x[2])}</div></div>`).join('')}</div>
+   ${s.note?`<div class="tnote a" style="--d:1.2">${esc(s.note)}</div>`:''}</div>`
+});
+window.render=function(i){const s=SC[i];document.getElementById('stage').innerHTML=chrome(s,i)+(R[s.type]||R.cards)(s);
+  window.seek(0);return document.getElementById('stage').scrollHeight};
+window.seek=function(ms){document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms})};
+window.load=function(data){SC=data;return SC.length};
+window.overflow=function(){const m=document.querySelector('.main');if(!m)return 0;return Math.max(0,m.scrollHeight-m.clientHeight)};
+</script>
+</body>
+</html>

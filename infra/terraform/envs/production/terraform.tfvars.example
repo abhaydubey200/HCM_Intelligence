@@ -1,0 +1,3 @@
+initial_image   = "<shared-account-id>.dkr.ecr.ap-south-1.amazonaws.com/hcm-api:<git-sha>"
+certificate_arn = ""
+alarm_email     = ""

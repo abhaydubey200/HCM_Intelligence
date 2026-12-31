@@ -1,0 +1,15 @@
+name: Regulatory or compliance change
+description: A law, rule, rate or due date changed or needs verifying
+labels: [compliance]
+body:
+  - type: input
+    id: source
+    attributes: {label: Primary source (notification number, date, URL)}
+    validations: {required: true}
+  - type: input
+    id: effective
+    attributes: {label: Effective date}
+    validations: {required: true}
+  - type: textarea
+    id: impact
+    attributes: {label: Applicability and product impact}
