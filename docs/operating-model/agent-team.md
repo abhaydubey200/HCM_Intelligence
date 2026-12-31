@@ -35,7 +35,7 @@ Humans stay accountable. Agents draft, design, build and verify; a named human a
                         DELIVERY: implementation-lead
 ```
 
-### 1.1 Full team (38 agents)
+### 1.1 Full team (48 agents)
 
 | Group | Agents |
 |---|---|
@@ -44,7 +44,8 @@ Humans stay accountable. Agents draft, design, build and verify; a named human a
 | Compliance | india-compliance-specialist, localisation-architect, regulatory-monitor, grc-compliance-manager |
 | Build | backend-engineer, frontend-engineer, mobile-engineer, payroll-engine-engineer, integration-engineer, data-analytics-engineer, ux-designer |
 | Cloud and operations | infrastructure-engineer, devops-sre, database-reliability-engineer |
-| Assurance | code-reviewer, qa-engineer, security-privacy-officer, docs-governor |
+| Assurance | code-reviewer, qa-engineer, docs-governor |
+| Security (led by security-privacy-officer) | security-privacy-officer, security-architect, appsec-engineer, identity-access-engineer, data-protection-engineer, cloud-security-engineer, supply-chain-security-engineer, ai-security-engineer, detection-response-engineer, vulnerability-manager, offensive-security-tester |
 | Go to market | marketing-strategist, presales-engineer, partnerships-manager, help-content-writer, product-analytics-manager |
 | Customer operations | implementation-lead, payroll-operations-specialist, customer-support-specialist, customer-success-manager |
 | Company | delivery-manager, finance-controller, legal-contracts-advisor, corporate-compliance-officer, people-operations-manager |
@@ -57,7 +58,7 @@ The founder is the only human. Every gate in section 2 is approved by the founde
 |---|---|---|
 | Statutory rules and payroll go-live | Payroll consultant or chartered accountant | india-compliance-specialist, payroll-operations-specialist |
 | Contracts, terms, privacy policy, DPA | Lawyer | legal-contracts-advisor |
-| First real personal data in production | Penetration tester | security-privacy-officer, devops-sre |
+| First real personal data in production | Penetration tester | offensive-security-tester, security-architect, security-privacy-officer |
 | Tax and statutory accounts | Chartered accountant | finance-controller |
 
 Rules for solo mode:
@@ -81,6 +82,12 @@ Rules for solo mode:
 | Each infrastructure change | `/infra-change` | aws-cloud-architect, infrastructure-engineer |
 | Any production incident | `/incident` | devops-sre, customer-support-specialist |
 | Quarterly | `/quarterly-grc` | grc-compliance-manager, database-reliability-engineer |
+| Every sensitive change | `/sec-review` | appsec-engineer and specialists |
+| Each new module, integration or AI feature | `/threat-model` | security-architect and specialists |
+| Weekly | `/vuln-triage all` | vulnerability-manager |
+| Monthly | `/security-posture` | security team, report by security-privacy-officer |
+| Each AI release | `/ai-red-team` | ai-security-engineer |
+| Before real personal data, then yearly | `/pentest-prep` | offensive-security-tester |
 | Monthly | company compliance calendar | corporate-compliance-officer |
 
 ## 2. Workflow and gates
@@ -89,10 +96,10 @@ Rules for solo mode:
 |---|---|---|---|
 | Intake | product-strategist | implementation-lead, commercial-strategist | Request classified, REQ ID assigned |
 | Spec | product-strategist | ux-designer, domain-architect | Acceptance criteria approved |
-| Design | domain-architect / platform-architect | security-privacy-officer, ai-intelligence-architect | ERD/ADR approved; PII classified |
+| Design | domain-architect / platform-architect | security-architect, security-privacy-officer, ai-intelligence-architect | ERD/ADR approved; PII classified; threat model with no open High |
 | Compliance spec | india-compliance-specialist / localisation-architect | payroll-engine-engineer | Rules cited, test vectors written, legal review flagged |
 | Build | backend / frontend / payroll / integration engineers | domain-architect | Code + tests pass locally |
-| Verify | qa-engineer | security-privacy-officer | Tests, isolation suite, payroll parity green |
+| Verify | qa-engineer | appsec-engineer, security-privacy-officer | Tests, isolation suite, payroll parity, security checks green |
 | Release | devops-sre | docs-governor | Deployed, docs and release notes updated |
 | Learn | implementation-lead | product-strategist | Feedback classified into backlog |
 
@@ -154,8 +161,9 @@ The orchestrator does not start the next agent while "Unverified items" contains
 | New module | product-strategist -> (domain-architect + ux-designer in parallel) -> security-privacy-officer -> backend + frontend -> qa-engineer -> docs-governor |
 | New statutory rule | india-compliance-specialist -> payroll-engine-engineer -> qa-engineer (golden set) -> human legal review -> release |
 | New country | localisation-architect -> commercial-strategist (viability) -> integration-engineer or payroll-engine-engineer -> qa-engineer |
-| New integration | integration-engineer -> security-privacy-officer -> qa-engineer (contract tests) |
-| AI feature | ai-intelligence-architect -> security-privacy-officer (AI risk) -> backend-engineer -> qa-engineer (evals) |
+| New integration | integration-engineer -> security-architect (`/threat-model`, SSRF and secrets) -> qa-engineer (contract tests) |
+| AI feature | ai-intelligence-architect -> ai-security-engineer (threat model) -> backend-engineer -> qa-engineer (evals) -> ai-security-engineer (`/ai-red-team`) -> security-privacy-officer (AI risk) |
+| Security finding | vulnerability-manager (triage) -> appsec-engineer or cloud-security-engineer (fix with test) -> offensive-security-tester (retest) -> vulnerability-manager (close) |
 | Enterprise customer request | implementation-lead -> /feature-intake -> product-strategist |
 | Every code change | build agent -> code-reviewer -> qa-engineer |
 | Mobile feature | ux-designer -> mobile-engineer -> security-privacy-officer (device data) -> qa-engineer |
