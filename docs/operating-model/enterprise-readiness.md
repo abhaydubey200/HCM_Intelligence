@@ -17,9 +17,10 @@ Status: **Done** (built and passing in CI), **Partial**, **Founder** (needs the 
 | Container build, non-root, smoke test, vulnerability scan | Done | grype fails on fixable high and critical |
 | Frontend lint, types, tests, build, npm audit | Done | React and TypeScript skeleton |
 | Secret scan, dependency audit, IaC policy scan | Done | gitleaks, pip-audit, checkov |
-| CodeQL and dependency review | Founder | Skipped while the repository is private on GitHub Free |
-| Branch protection on `main` | Founder | Needs GitHub Pro (or a public repository) |
-| Environments with required reviewers | Founder | Needs GitHub Pro for private repositories |
+| CodeQL and dependency review | Done | Repository made public on 2026-12-31 |
+| Branch protection on `main` | Done | Ruleset `protect-main`: pull request, squash, linear history, `CI passed` and PR title checks required, no force push or deletion |
+| Environments with required reviewers | Done | `production` and `production-infra` need founder approval |
+| Secret scanning, push protection, private vulnerability reporting | Done | |
 | Conventional PR titles, pre-commit hooks, Dependabot | Done | |
 | Signed commits | Later | Enable with branch protection |
 
