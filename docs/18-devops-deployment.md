@@ -52,6 +52,8 @@ Terraform in `infra/terraform/` (see its README): `bootstrap/` per account, `mod
 4. Rollback: redeploy the previous release tag (same flow), or rely on the ECS circuit breaker for failed rollouts. Database migrations are expand and contract, so the previous image keeps working.
 
 ## 6. Open items
+- ALB access logs and S3 server access logs (checkov CKV_AWS_91, CKV_AWS_18): log bucket with the verified regional log-delivery principal.
+- Documents bucket cross-region replication decision (CKV_AWS_144), with the DR runbook.
 - Temporal hosting ADR; frontend hosting ADR (S3 and CloudFront).
 - Import-boundary contracts between bounded contexts.
 - Load test of a 5,000-employee payroll run.

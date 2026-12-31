@@ -42,6 +42,11 @@ resource "aws_sqs_queue" "jobs" {
 
 # ---------- documents bucket ----------
 resource "aws_s3_bucket" "documents" {
+  #checkov:skip=CKV_AWS_19:Encrypted with KMS by aws_s3_bucket_server_side_encryption_configuration.documents
+  #checkov:skip=CKV_AWS_145:Encrypted with KMS by aws_s3_bucket_server_side_encryption_configuration.documents
+  #checkov:skip=CKV_AWS_21:Versioning enabled by aws_s3_bucket_versioning.documents
+  #checkov:skip=CKV_AWS_18:Server access logging is a follow-up; CloudTrail data events cover object access (docs/18 section 6)
+  #checkov:skip=CKV_AWS_144:Cross-region replication decided with the DR runbook (docs/19); backups already copy to ap-south-2
   bucket = "${local.prefix}-documents-${data.aws_caller_identity.current.account_id}"
 }
 
@@ -240,7 +245,8 @@ resource "aws_lb" "this" {
   subnets                    = var.public_subnet_ids
   security_groups            = [aws_security_group.alb.id]
   drop_invalid_header_fields = true
-  enable_deletion_protection = var.name == "production"
+  enable_deletion_protection = true
+  #checkov:skip=CKV_AWS_91:ALB access logs need a log bucket with the regional ELB log-delivery principal; follow-up in docs/18 section 6
 }
 
 resource "aws_lb_target_group" "api" {
@@ -260,6 +266,7 @@ resource "aws_lb_target_group" "api" {
 }
 
 resource "aws_lb_listener" "https" {
+  #checkov:skip=CKV_AWS_103:ELBSecurityPolicy-TLS13-1-2-2021-06 allows only TLS 1.2 and 1.3; the check does not recognise this policy name
   count             = local.https ? 1 : 0
   load_balancer_arn = aws_lb.this.arn
   port              = 443
@@ -302,30 +309,79 @@ resource "aws_wafv2_web_acl" "this" {
     sampled_requests_enabled   = true
   }
 
-  dynamic "rule" {
-    for_each = {
-      AWSManagedRulesCommonRuleSet          = 10
-      AWSManagedRulesKnownBadInputsRuleSet  = 20
-      AWSManagedRulesAmazonIpReputationList = 30
-      AWSManagedRulesSQLiRuleSet            = 40
+  rule {
+    name     = "AWSManagedRulesCommonRuleSet"
+    priority = 10
+    override_action {
+      none {}
     }
-    content {
-      name     = rule.key
-      priority = rule.value
-      override_action {
-        none {}
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesCommonRuleSet"
+        vendor_name = "AWS"
       }
-      statement {
-        managed_rule_group_statement {
-          name        = rule.key
-          vendor_name = "AWS"
-        }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWSManagedRulesCommonRuleSet"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "AWSManagedRulesKnownBadInputsRuleSet"
+    priority = 20
+    override_action {
+      none {}
+    }
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesKnownBadInputsRuleSet"
+        vendor_name = "AWS"
       }
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        metric_name                = rule.key
-        sampled_requests_enabled   = true
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWSManagedRulesKnownBadInputsRuleSet"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "AWSManagedRulesAmazonIpReputationList"
+    priority = 30
+    override_action {
+      none {}
+    }
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesAmazonIpReputationList"
+        vendor_name = "AWS"
       }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWSManagedRulesAmazonIpReputationList"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  rule {
+    name     = "AWSManagedRulesSQLiRuleSet"
+    priority = 40
+    override_action {
+      none {}
+    }
+    statement {
+      managed_rule_group_statement {
+        name        = "AWSManagedRulesSQLiRuleSet"
+        vendor_name = "AWS"
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWSManagedRulesSQLiRuleSet"
+      sampled_requests_enabled   = true
     }
   }
 
@@ -345,6 +401,28 @@ resource "aws_wafv2_web_acl" "this" {
       cloudwatch_metrics_enabled = true
       metric_name                = "rate-limit-per-ip"
       sampled_requests_enabled   = true
+    }
+  }
+}
+
+# WAF logs go to CloudWatch; the log group name must start with "aws-waf-logs-".
+resource "aws_cloudwatch_log_group" "waf" {
+  name              = "aws-waf-logs-${local.prefix}"
+  retention_in_days = var.log_retention_days
+  kms_key_id        = var.kms_key_arn
+}
+
+resource "aws_wafv2_web_acl_logging_configuration" "this" {
+  resource_arn            = aws_wafv2_web_acl.this.arn
+  log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
+  redacted_fields {
+    single_header {
+      name = "authorization"
+    }
+  }
+  redacted_fields {
+    single_header {
+      name = "cookie"
     }
   }
 }
@@ -404,7 +482,7 @@ resource "aws_ecs_service" "api" {
   propagate_tags                    = "SERVICE"
   enable_execute_command            = false
   network_configuration {
-    subnets          = var.app_subnet_ids
+    subnets        = var.app_subnet_ids
     security_groups  = [aws_security_group.app.id]
     assign_public_ip = false
   }
@@ -477,13 +555,14 @@ resource "aws_ecs_task_definition" "migrate" {
 
 # Values the deploy workflow reads at run time.
 resource "aws_ssm_parameter" "deploy" {
+  #checkov:skip=CKV2_AWS_34:Non-secret deploy metadata (cluster, service and subnet names); secrets live in Secrets Manager
   for_each = {
-    cluster         = aws_ecs_cluster.this.name
-    api_service     = aws_ecs_service.api.name
-    subnets         = join(",", var.app_subnet_ids)
-    security_group  = aws_security_group.app.id
-    base_url        = "${local.https ? "https" : "http"}://${aws_lb.this.dns_name}"
-    migrate_family  = aws_ecs_task_definition.migrate.family
+    cluster        = aws_ecs_cluster.this.name
+    api_service    = aws_ecs_service.api.name
+    subnets        = join(",", var.app_subnet_ids)
+    security_group = aws_security_group.app.id
+    base_url       = "${local.https ? "https" : "http"}://${aws_lb.this.dns_name}"
+    migrate_family = aws_ecs_task_definition.migrate.family
   }
   name  = "/hcm/${var.name}/deploy/${each.key}"
   type  = "String"

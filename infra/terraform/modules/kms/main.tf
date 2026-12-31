@@ -9,6 +9,8 @@ variable "region" {
 data "aws_caller_identity" "current" {}
 
 data "aws_iam_policy_document" "key" {
+  #checkov:skip=CKV_AWS_109:Standard KMS key policy granting the account root, so IAM policies govern key use
+  #checkov:skip=CKV_AWS_111:Standard KMS key policy granting the account root, so IAM policies govern key use
   statement {
     sid       = "AccountAdmin"
     actions   = ["kms:*"]
