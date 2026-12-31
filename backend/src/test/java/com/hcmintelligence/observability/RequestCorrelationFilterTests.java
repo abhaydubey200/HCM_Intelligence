@@ -7,14 +7,14 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-class RequestContextFilterTests {
+class RequestCorrelationFilterTests {
 
-	private final RequestContextFilter filter = new RequestContextFilter();
+	private final RequestCorrelationFilter filter = new RequestCorrelationFilter();
 
 	private MockHttpServletResponse run(String requestId) throws Exception {
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/livez");
 		if (requestId != null) {
-			request.addHeader(RequestContextFilter.HEADER, requestId);
+			request.addHeader(RequestCorrelationFilter.HEADER, requestId);
 		}
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		filter.doFilter(request, response, new MockFilterChain());
@@ -24,20 +24,20 @@ class RequestContextFilterTests {
 	@Test
 	void generatesRequestIdAndSecurityHeaders() throws Exception {
 		MockHttpServletResponse response = run(null);
-		assertThat(response.getHeader(RequestContextFilter.HEADER)).hasSize(32);
-		RequestContextFilter.SECURITY_HEADERS
+		assertThat(response.getHeader(RequestCorrelationFilter.HEADER)).hasSize(32);
+		RequestCorrelationFilter.SECURITY_HEADERS
 			.forEach((name, value) -> assertThat(response.getHeader(name)).isEqualTo(value));
 	}
 
 	@Test
 	void keepsSafeIncomingRequestId() throws Exception {
-		assertThat(run("abc-123").getHeader(RequestContextFilter.HEADER)).isEqualTo("abc-123");
+		assertThat(run("abc-123").getHeader(RequestCorrelationFilter.HEADER)).isEqualTo("abc-123");
 	}
 
 	@Test
 	void replacesUnsafeOrOversizedRequestId() throws Exception {
-		assertThat(run("x".repeat(500)).getHeader(RequestContextFilter.HEADER)).hasSize(32);
-		assertThat(run("bad\nvalue").getHeader(RequestContextFilter.HEADER)).hasSize(32);
+		assertThat(run("x".repeat(500)).getHeader(RequestCorrelationFilter.HEADER)).hasSize(32);
+		assertThat(run("bad\nvalue").getHeader(RequestCorrelationFilter.HEADER)).hasSize(32);
 	}
 
 }

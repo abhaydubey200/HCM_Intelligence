@@ -30,6 +30,7 @@ class TenantTableCatalogIT {
 			ds.setJdbcUrl(POSTGRES.getJdbcUrl());
 			ds.setUsername(POSTGRES.getUsername());
 			ds.setPassword(POSTGRES.getPassword());
+			ds.setMaximumPoolSize(4);
 			Flyway.configure().dataSource(ds).load().migrate();
 			List<String> violations = new JdbcTemplate(ds).queryForList("""
 					SELECT n.nspname || '.' || c.relname

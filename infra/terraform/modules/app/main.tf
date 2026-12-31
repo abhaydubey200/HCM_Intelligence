@@ -472,9 +472,6 @@ resource "aws_ecs_cluster" "this" {
 
 resource "aws_ecs_task_definition" "api" {
   family                   = "${local.prefix}-api"
-  volume {
-    name = "tmp"
-  }
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = var.api_cpu
@@ -503,6 +500,10 @@ resource "aws_ecs_task_definition" "api" {
       }
     }
   }])
+
+  volume {
+    name = "tmp"
+  }
 }
 
 resource "aws_ecs_service" "api" {
@@ -562,9 +563,6 @@ resource "aws_appautoscaling_policy" "api_cpu" {
 # The migrate task uses the same image; CI runs it with a command override before each deploy.
 resource "aws_ecs_task_definition" "migrate" {
   family                   = "${local.prefix}-migrate"
-  volume {
-    name = "tmp"
-  }
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = 256
@@ -587,6 +585,10 @@ resource "aws_ecs_task_definition" "migrate" {
       }
     }
   }])
+
+  volume {
+    name = "tmp"
+  }
 }
 
 # Values the deploy workflow reads at run time.

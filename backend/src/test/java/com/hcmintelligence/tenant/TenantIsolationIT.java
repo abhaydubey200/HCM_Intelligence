@@ -22,7 +22,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Reference tenant isolation suite. Runs the real migrations as the owner, gives hcm_app its login
- * through the production code path, and attacks a forced-RLS table as hcm_app through a pool of one
+ * through the production code path, and attacks a forced-RLS table as hcm_app through an application pool of one
  * connection, so pooled reuse is always exercised.
  */
 @Testcontainers
@@ -45,7 +45,8 @@ class TenantIsolationIT {
 
 	@BeforeAll
 	static void setUp() throws Exception {
-		owner = pool(POSTGRES.getUsername(), POSTGRES.getPassword());
+		// Flyway needs more than one connection; the application pool has exactly one, so reuse is always exercised.
+		owner = pool(POSTGRES.getUsername(), POSTGRES.getPassword(), 4);
 		Flyway.configure().dataSource(owner).load().migrate();
 		new JdbcTemplate(owner).execute("""
 				CREATE TABLE core.rls_probe (
@@ -59,7 +60,7 @@ class TenantIsolationIT {
 				  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 				""");
 		AppRoleCredentials.apply(owner, "test-only-app-password".toCharArray());
-		app = pool(AppRoleCredentials.APP_ROLE, "test-only-app-password");
+		app = pool(AppRoleCredentials.APP_ROLE, "test-only-app-password", 1);
 		appJdbc = new JdbcTemplate(app);
 		tenants = new TenantTransactions(appJdbc, new TransactionTemplate(new DataSourceTransactionManager(app)));
 	}
@@ -70,12 +71,12 @@ class TenantIsolationIT {
 		owner.close();
 	}
 
-	static HikariDataSource pool(String user, String password) {
+	static HikariDataSource pool(String user, String password, int size) {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setJdbcUrl(POSTGRES.getJdbcUrl());
 		ds.setUsername(user);
 		ds.setPassword(password);
-		ds.setMaximumPoolSize(1);
+		ds.setMaximumPoolSize(size);
 		return ds;
 	}
 

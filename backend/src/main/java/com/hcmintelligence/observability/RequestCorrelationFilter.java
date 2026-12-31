@@ -23,7 +23,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
-public class RequestContextFilter extends OncePerRequestFilter {
+public class RequestCorrelationFilter extends OncePerRequestFilter {
 
 	public static final String HEADER = "X-Request-ID";
 
