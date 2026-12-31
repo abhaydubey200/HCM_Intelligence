@@ -28,6 +28,11 @@ resource "aws_kms_key" "state" {
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_19:Encrypted with KMS by aws_s3_bucket_server_side_encryption_configuration.state
+  #checkov:skip=CKV_AWS_145:Encrypted with KMS by aws_s3_bucket_server_side_encryption_configuration.state
+  #checkov:skip=CKV_AWS_21:Versioning enabled by aws_s3_bucket_versioning.state
+  #checkov:skip=CKV_AWS_18:Terraform state bucket; access is recorded by CloudTrail
+  #checkov:skip=CKV_AWS_144:State is versioned and small; replication not needed for recovery
   bucket = "hcm-tfstate-${local.account_id}-${var.region}"
   lifecycle {
     prevent_destroy = true
@@ -192,6 +197,8 @@ resource "aws_iam_role_policy_attachment" "apply_admin" {
 
 # Deploy: push images (shared) or update ECS services and run migrations (workload).
 data "aws_iam_policy_document" "deploy" {
+  #checkov:skip=CKV_AWS_108:ecr:GetAuthorizationToken and ECS task definition actions only support resource "*"
+  #checkov:skip=CKV_AWS_111:ecr:GetAuthorizationToken and ECS task definition actions only support resource "*"
   statement {
     sid       = "EcrAuth"
     actions   = ["ecr:GetAuthorizationToken"]
@@ -207,12 +214,24 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["arn:aws:ecr:${var.region}:${local.account_id}:repository/hcm-*"]
   }
   statement {
-    sid = "EcsDeploy"
-    actions = [
-      "ecs:DescribeTaskDefinition", "ecs:RegisterTaskDefinition", "ecs:DescribeServices",
-      "ecs:UpdateService", "ecs:RunTask", "ecs:DescribeTasks", "ecs:ListTasks", "ecs:TagResource",
-    ]
-    resources = ["*"]
+    sid       = "EcsTaskDefinitions"
+    actions   = ["ecs:DescribeTaskDefinition", "ecs:RegisterTaskDefinition"]
+    resources = ["*"] # these actions do not support resource-level permissions
+  }
+  statement {
+    sid       = "EcsServices"
+    actions   = ["ecs:DescribeServices", "ecs:UpdateService"]
+    resources = ["arn:aws:ecs:${var.region}:${local.account_id}:service/hcm-*/*"]
+  }
+  statement {
+    sid       = "EcsRunMigrations"
+    actions   = ["ecs:RunTask", "ecs:TagResource"]
+    resources = ["arn:aws:ecs:${var.region}:${local.account_id}:task-definition/hcm-*:*", "arn:aws:ecs:${var.region}:${local.account_id}:task/hcm-*/*"]
+  }
+  statement {
+    sid       = "EcsTasks"
+    actions   = ["ecs:DescribeTasks", "ecs:ListTasks"]
+    resources = ["arn:aws:ecs:${var.region}:${local.account_id}:task/hcm-*/*", "arn:aws:ecs:${var.region}:${local.account_id}:container-instance/hcm-*/*"]
   }
   statement {
     sid       = "PassTaskRoles"
@@ -225,9 +244,14 @@ data "aws_iam_policy_document" "deploy" {
     }
   }
   statement {
-    sid       = "ReadDeployOutputs"
-    actions   = ["ssm:GetParameter", "ssm:GetParameters", "logs:GetLogEvents", "elasticloadbalancing:DescribeLoadBalancers"]
-    resources = ["*"]
+    sid       = "ReadDeployParameters"
+    actions   = ["ssm:GetParameter", "ssm:GetParameters"]
+    resources = ["arn:aws:ssm:${var.region}:${local.account_id}:parameter/hcm/*"]
+  }
+  statement {
+    sid       = "ReadMigrationLogs"
+    actions   = ["logs:GetLogEvents"]
+    resources = ["arn:aws:logs:${var.region}:${local.account_id}:log-group:/hcm/*"]
   }
 }
 

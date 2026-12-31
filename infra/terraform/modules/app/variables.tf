@@ -62,12 +62,6 @@ variable "api_max_count" {
   default = 6
 }
 
-variable "worker_count" {
-  description = "Background worker tasks; 0 until the worker exists"
-  type        = number
-  default     = 0
-}
-
 variable "log_retention_days" {
   type    = number
   default = 365

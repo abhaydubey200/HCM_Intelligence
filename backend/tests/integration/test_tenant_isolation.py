@@ -39,8 +39,8 @@ def app_engine():  # type: ignore[no-untyped-def]
         c.execute(
             text(
                 "CREATE POLICY iso_probe_tenant ON iso_probe "
-                "USING (tenant_id = current_setting('app.tenant_id', true)::uuid) "
-                "WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid)"
+                "USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid) "
+                "WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)"
             )
         )
         c.execute(text(f"GRANT SELECT, INSERT ON iso_probe TO {role}"))

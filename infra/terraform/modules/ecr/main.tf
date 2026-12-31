@@ -9,6 +9,7 @@ variable "pull_account_ids" {
 }
 
 resource "aws_ecr_repository" "this" {
+  #checkov:skip=CKV_AWS_136:AES256 by design (ADR-0001) so workload accounts can pull cross-account; images hold code only
   for_each             = toset(var.repositories)
   name                 = each.value
   image_tag_mutability = "IMMUTABLE"
