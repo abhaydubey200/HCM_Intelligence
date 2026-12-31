@@ -1,0 +1,117 @@
+name: Infrastructure
+
+# Plans on pull requests (read-only role). Applies from main through "<env>-infra" GitHub environments;
+# production-infra requires the founder's approval. Skips cleanly until AWS_DEPLOY_ENABLED is "true".
+
+on:
+  pull_request:
+    paths: ["infra/terraform/**", ".github/workflows/infra.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/terraform/**", ".github/workflows/infra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan (${{ matrix.env }})
+    if: vars.AWS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [shared, staging, production]
+    env:
+      ACCOUNT_ID: ${{ matrix.env == 'shared' && vars.AWS_SHARED_ACCOUNT_ID || matrix.env == 'staging' && vars.AWS_STAGING_ACCOUNT_ID || vars.AWS_PRODUCTION_ACCOUNT_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_region: ${{ vars.AWS_REGION }}
+      TF_VAR_workload_account_ids: '["${{ vars.AWS_STAGING_ACCOUNT_ID }}","${{ vars.AWS_PRODUCTION_ACCOUNT_ID }}"]'
+      TF_VAR_initial_image: ${{ vars.TF_INITIAL_IMAGE }}
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+      TF_VAR_certificate_arn: ${{ matrix.env == 'staging' && vars.STAGING_CERTIFICATE_ARN || matrix.env == 'production' && vars.PRODUCTION_CERTIFICATE_ARN || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT_ID }}:role/hcm-github-plan
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ env.ACCOUNT_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Init with the account's state bucket
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=hcm-tfstate-${ACCOUNT_ID}-${TF_VAR_region}" \
+            -backend-config="key=${{ matrix.env }}/terraform.tfstate" \
+            -backend-config="region=${TF_VAR_region}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+      - name: Plan
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: |
+          terraform plan -input=false -lock=false -no-color -out=tfplan | tee plan.txt
+          { echo "### Terraform plan: ${{ matrix.env }}"; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    name: Apply (${{ matrix.env }})
+    if: vars.AWS_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        env: [shared, staging, production]
+    environment: ${{ matrix.env }}-infra
+    env:
+      ACCOUNT_ID: ${{ matrix.env == 'shared' && vars.AWS_SHARED_ACCOUNT_ID || matrix.env == 'staging' && vars.AWS_STAGING_ACCOUNT_ID || vars.AWS_PRODUCTION_ACCOUNT_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_region: ${{ vars.AWS_REGION }}
+      TF_VAR_workload_account_ids: '["${{ vars.AWS_STAGING_ACCOUNT_ID }}","${{ vars.AWS_PRODUCTION_ACCOUNT_ID }}"]'
+      TF_VAR_initial_image: ${{ vars.TF_INITIAL_IMAGE }}
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+      TF_VAR_certificate_arn: ${{ matrix.env == 'staging' && vars.STAGING_CERTIFICATE_ARN || matrix.env == 'production' && vars.PRODUCTION_CERTIFICATE_ARN || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT_ID }}:role/hcm-github-apply
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ env.ACCOUNT_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Init with the account's state bucket
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=hcm-tfstate-${ACCOUNT_ID}-${TF_VAR_region}" \
+            -backend-config="key=${{ matrix.env }}/terraform.tfstate" \
+            -backend-config="region=${TF_VAR_region}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+      - name: Apply
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+        run: terraform apply -input=false -auto-approve

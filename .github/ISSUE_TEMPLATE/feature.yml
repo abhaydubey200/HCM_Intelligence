@@ -1,0 +1,17 @@
+name: Feature request
+description: A new capability or change, classified before work starts
+labels: [intake]
+body:
+  - type: textarea
+    id: need
+    attributes: {label: Business need and who has it}
+    validations: {required: true}
+  - type: dropdown
+    id: class
+    attributes:
+      label: Proposed classification
+      options: [Core, Configuration, Industry pack, Country pack, Premium module, Integration, Enterprise extension, Not sure]
+    validations: {required: true}
+  - type: textarea
+    id: acceptance
+    attributes: {label: Acceptance criteria}

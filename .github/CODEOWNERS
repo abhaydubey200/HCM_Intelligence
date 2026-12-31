@@ -1,0 +1,8 @@
+# Default owner for everything
+* @abhaydubey200
+
+# High-risk areas: changes here need the owner's explicit review
+/.github/            @abhaydubey200
+/backend/app/payroll/ @abhaydubey200
+/docs/12-india-payroll-compliance.md @abhaydubey200
+/CLAUDE.md           @abhaydubey200
