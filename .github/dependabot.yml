@@ -12,3 +12,12 @@ updates:
   - package-ecosystem: docker
     directory: /backend
     schedule: {interval: weekly}
+    ignore:
+      # Python minor and major upgrades are a deliberate decision (ADR), not an automatic bump.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    groups:
+      minor-and-patch: {update-types: [minor, patch]}
