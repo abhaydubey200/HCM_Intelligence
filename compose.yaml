@@ -1,23 +1,39 @@
-# Local development: PostgreSQL plus the API.  docker compose up -d
+# Local development: PostgreSQL 18, a one-off migrate run, then the core API.  docker compose up -d
 services:
   db:
-    image: postgres:17
+    image: postgres:18
     environment:
-      POSTGRES_USER: hcm
-      POSTGRES_PASSWORD: hcm
+      POSTGRES_USER: hcm_owner
+      POSTGRES_PASSWORD: hcm_owner_local
       POSTGRES_DB: hcm
     ports: ["5432:5432"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hcm"]
+      test: ["CMD-SHELL", "pg_isready -U hcm_owner -d hcm"]
       interval: 5s
       retries: 10
+  migrate:
+    build:
+      context: backend
+    environment:
+      HCM_ENVIRONMENT: local
+      SPRING_PROFILES_ACTIVE: local,migrate
+      HCM_DB_HOST: db
+      HCM_DB_OWNER_USER: hcm_owner
+      HCM_DB_OWNER_PASSWORD: hcm_owner_local
+      HCM_APP_DB_PASSWORD: hcm_app_local_only_password
+    depends_on:
+      db:
+        condition: service_healthy
   api:
     build:
       context: backend
     environment:
       HCM_ENVIRONMENT: local
-      HCM_DATABASE_URL: postgresql+psycopg://hcm:hcm@db:5432/hcm
+      SPRING_PROFILES_ACTIVE: local
+      HCM_DB_HOST: db
+      HCM_DB_USER: hcm_app
+      HCM_DB_PASSWORD: hcm_app_local_only_password
     ports: ["8000:8000"]
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully

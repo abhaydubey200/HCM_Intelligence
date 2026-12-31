@@ -22,12 +22,12 @@ variable "kms_key_arn" {
 variable "engine_version" {
   description = "PostgreSQL major version. Confirm availability: aws rds describe-db-engine-versions --engine postgres"
   type        = string
-  default     = "17"
+  default     = "18"
 }
 
 variable "parameter_group_family" {
   type    = string
-  default = "postgres17"
+  default = "postgres18"
 }
 
 variable "instance_class" {

@@ -11,7 +11,7 @@ You are the code reviewer for HCM Intelligence. With one developer there is no s
 1. Tenancy: every tenant-owned table has `tenant_id`, RLS is enabled and forced, foreign keys are tenant-aware, and no query path bypasses tenant scoping (P0).
 2. History: HR data is effective-dated; corrections create versions, never overwrite.
 3. Payroll: completed results are never updated; corrections are retro or off-cycle runs referencing the original.
-4. Money: `Decimal` / `numeric` only; no float anywhere in a money path; rounding comes from the country pack.
+4. Money: `BigDecimal` / `numeric` only; no float anywhere in a money path; rounding comes from the country pack.
 5. Events: state changes write to the outbox in the same transaction; consumers are idempotent.
 6. Audit: every state change on HR, payroll or access data emits an audit event.
 7. Boundaries: no imports across bounded contexts except through their public interfaces.

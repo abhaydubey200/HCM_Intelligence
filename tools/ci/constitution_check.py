@@ -1,7 +1,7 @@
 """Repository guard for rules in CLAUDE.md that a machine can check.
 
 Fails the build when:
-  1. a float type is used in money-related backend code (rule 6);
+  1. a floating-point type is used in money-related code (rule 6);
   2. an UNVERIFIED marker appears in shipped backend code (definition of done);
   3. an em-dash appears in product docs, agent definitions or code (writing style);
   4. an agent definition has invalid front matter or a name that does not match its file;
@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MONEY_PATH = re.compile(r"(payroll|money|compensation|salary|tax|statutory|pay_)", re.I)
 FLOAT = re.compile(r"\bfloat\b")
 EM_DASH = "\u2014"
-STYLE_GLOBS = ["CLAUDE.md", "README.md", "docs/**/*.md", ".claude/**/*.md", "backend/**/*.py", "infra/**/*.tf", "frontend/src/**/*.ts", "frontend/src/**/*.tsx"]
+FLOAT_JAVA = re.compile(r"\b(float|double|Float|Double)\b")
+STYLE_GLOBS = ["CLAUDE.md", "README.md", "docs/**/*.md", ".claude/**/*.md", "backend/**/*.java", "intelligence/**/*.py", "infra/**/*.tf", "frontend/src/**/*.ts", "frontend/src/**/*.tsx"]
 
 
 def tracked() -> list[Path]:
@@ -34,7 +35,13 @@ def main() -> int:
 
     for f in files:
         r = rel[f]
-        if r.startswith("backend/src/") and r.endswith(".py"):
+        if r.startswith("backend/src/main/") and r.endswith(".java"):
+            text = f.read_text(encoding="utf-8")
+            if MONEY_PATH.search(r) and FLOAT_JAVA.search(text):
+                errors.append(f"{r}: floating point used in money-related code; use BigDecimal (rule 6)")
+            if "UNVERIFIED" in text:
+                errors.append(f"{r}: UNVERIFIED value in shipped code (definition of done)")
+        if r.startswith("intelligence/src/") and r.endswith(".py"):
             text = f.read_text(encoding="utf-8")
             if MONEY_PATH.search(r) and FLOAT.search(text):
                 errors.append(f"{r}: float used in money-related code; use Decimal (rule 6)")

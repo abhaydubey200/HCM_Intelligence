@@ -5,7 +5,7 @@ updates:
     schedule: {interval: weekly}
     groups: {actions: {patterns: ["*"]}}
   - package-ecosystem: uv
-    directory: /backend
+    directory: /intelligence
     schedule: {interval: weekly}
     groups:
       minor-and-patch: {update-types: [minor, patch]}
@@ -14,6 +14,17 @@ updates:
     schedule: {interval: weekly}
     ignore:
       # Python minor and major upgrades are a deliberate decision (ADR), not an automatic bump.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+  - package-ecosystem: maven
+    directory: /backend
+    schedule: {interval: weekly}
+    groups:
+      spring-and-patch: {update-types: [minor, patch]}
+  - package-ecosystem: docker
+    directory: /intelligence
+    schedule: {interval: weekly}
+    ignore:
       - dependency-name: python
         update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: npm

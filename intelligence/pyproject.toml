@@ -1,0 +1,56 @@
+[project]
+name = "hcm-intelligence"
+version = "0.1.0"
+description = "HCM Intelligence AI service (FastAPI): LLM, retrieval and analytics; never the HR system of record"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.170.8",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hcm_intelligence"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S608"]
+
+[tool.mypy]
+strict = true
+packages = ["hcm_intelligence"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["integration: needs external services"]
+
+[tool.coverage.run]
+source = ["hcm_intelligence"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

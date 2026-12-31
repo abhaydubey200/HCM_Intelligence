@@ -1,24 +1,23 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS build
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
-WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+FROM eclipse-temurin:25-jdk-noble AS build
+WORKDIR /src
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline
 COPY src ./src
-COPY alembic.ini ./
-COPY migrations ./migrations
-RUN uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package \
+ && java -Djarmode=tools -jar target/hcm-platform-*.jar extract --layers --launcher --destination /extract
 
-FROM python:3.12-slim AS runtime
+FROM eclipse-temurin:25-jre-noble AS runtime
 RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
-COPY --from=build --chown=app:app /app /app
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+COPY --from=build --chown=app:app /extract/dependencies/ ./
+COPY --from=build --chown=app:app /extract/spring-boot-loader/ ./
+COPY --from=build --chown=app:app /extract/snapshot-dependencies/ ./
+COPY --from=build --chown=app:app /extract/application/ ./
 ARG GIT_SHA=unknown
-ENV HCM_GIT_SHA=$GIT_SHA
+ENV HCM_GIT_SHA=$GIT_SHA \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 USER app
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live').status==200 else 1)"
-CMD ["uvicorn", "hcm.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

@@ -10,13 +10,15 @@ A global Human Capital Management and Workforce Operations SaaS, with India as t
 
 ## Local development
 
-```
-cd backend
-uv sync
-uv run pytest -m "not integration"
-```
+| Part | Folder | Stack | Check locally |
+|---|---|---|---|
+| Core platform (system of record) | `backend/` | Java 25, Spring Boot 4.2, Spring Modulith, Flyway, PostgreSQL 18 | `./mvnw verify` (integration tests need Docker) |
+| AI service | `intelligence/` | Python 3.12, FastAPI | `uv sync`, then `uv run pytest` |
+| Web app | `frontend/` | React, TypeScript, Vite | `npm ci`, then `npm test` |
 
-Integration tests need PostgreSQL: `docker compose up -d db`, then `uv run pytest`.
+Run everything: `docker compose up -d` (PostgreSQL 18, a one-off migrate run, then the API on port 8000).
+
+Architecture: [docs/architecture/system-overview.md](docs/architecture/system-overview.md). Decision: [ADR-0003](docs/adr/0003-approved-platform-architecture.md).
 
 ## Contributing
 
