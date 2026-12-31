@@ -482,7 +482,7 @@ resource "aws_ecs_service" "api" {
   propagate_tags                    = "SERVICE"
   enable_execute_command            = false
   network_configuration {
-    subnets        = var.app_subnet_ids
+    subnets          = var.app_subnet_ids
     security_groups  = [aws_security_group.app.id]
     assign_public_ip = false
   }
