@@ -60,6 +60,7 @@ resource "aws_route_table_association" "public" {
 }
 
 resource "aws_eip" "nat" {
+  #checkov:skip=CKV2_AWS_19:Elastic IPs are attached to NAT gateways, not EC2 instances
   for_each = toset([for k in local.nat_keys : tostring(k)])
   domain   = "vpc"
   tags     = { Name = "${var.name}-nat-${each.key}" }
