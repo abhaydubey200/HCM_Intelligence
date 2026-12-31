@@ -74,6 +74,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --locked
+      - name: Migrations upgrade, downgrade and re-upgrade cleanly
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
       - name: Tests with coverage gate
         run: uv run pytest --cov --cov-report=xml --cov-report=term --junitxml=junit.xml
       - name: Fail if the tenant-isolation suite was skipped
@@ -124,6 +129,40 @@ jobs:
           exit 1
       - name: Image runs as non-root
         run: test "$(docker inspect -f '{{.Config.User}}' hcm-api:ci)" = "app"
+      - name: Install grype with checksum verification
+        env:
+          VERSION: 0.124.0
+        run: |
+          base="https://github.com/anchore/grype/releases/download/v${VERSION}"
+          curl -fsSLO "${base}/grype_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "${base}/grype_${VERSION}_checksums.txt"
+          grep " grype_${VERSION}_linux_amd64.tar.gz$" "grype_${VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "grype_${VERSION}_linux_amd64.tar.gz" grype
+      - name: Image vulnerability scan (fail on fixable high or critical)
+        run: ./grype hcm-api:ci --fail-on high --only-fixed
+
+  frontend:
+    name: Frontend lint, types, tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test -- --coverage
+      - run: npm run build
+      - run: npm audit --audit-level=high --omit=dev
 
   terraform:
     name: Terraform fmt, validate, tflint
@@ -143,7 +182,7 @@ jobs:
       - run: terraform fmt -recursive -check -diff
       - name: Validate every root
         run: |
-          for d in bootstrap envs/shared envs/staging envs/production; do
+          for d in bootstrap org envs/shared envs/staging envs/production; do
             echo "::group::$d"
             terraform -chdir="$d" init -backend=false -input=false
             terraform -chdir="$d" validate
@@ -158,7 +197,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [governance, backend-quality, backend-tests, container, terraform]
+    needs: [governance, backend-quality, backend-tests, container, frontend, terraform]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

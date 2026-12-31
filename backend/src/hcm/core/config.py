@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="HCM_", env_file=".env", extra="ignore")
 
     environment: str = "local"
+    log_level: str = "INFO"
     database_url: str | None = None
     # On AWS the ECS task receives the parts separately; the password comes from Secrets Manager.
     db_host: str | None = None

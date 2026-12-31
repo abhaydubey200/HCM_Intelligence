@@ -1,0 +1,22 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional:
+    name: Conventional Commit title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|chore|refactor|test|ci|perf|build|revert|style)(\([a-z0-9._/-]+\))?!?: .{3,}$'
+          if printf '%s' "$TITLE" | grep -Eq "$pattern"; then echo "ok: $TITLE"; else
+            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(payroll): add arrears run'"; exit 1; fi

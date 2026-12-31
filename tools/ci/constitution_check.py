@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MONEY_PATH = re.compile(r"(payroll|money|compensation|salary|tax|statutory|pay_)", re.I)
 FLOAT = re.compile(r"\bfloat\b")
 EM_DASH = "\u2014"
-STYLE_GLOBS = ["CLAUDE.md", "README.md", "docs/**/*.md", ".claude/**/*.md", "backend/**/*.py", "infra/**/*.tf"]
+STYLE_GLOBS = ["CLAUDE.md", "README.md", "docs/**/*.md", ".claude/**/*.md", "backend/**/*.py", "infra/**/*.tf", "frontend/src/**/*.ts", "frontend/src/**/*.tsx"]
 
 
 def tracked() -> list[Path]:

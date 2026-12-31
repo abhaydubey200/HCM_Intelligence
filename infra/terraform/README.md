@@ -5,6 +5,7 @@ Design: [ADR-0001](../../docs/adr/0001-aws-deployment-platform.md). Pipeline: [A
 | Path | Applied by | Purpose |
 |---|---|---|
 | `bootstrap/` | A human, once per account | State bucket, GitHub OIDC provider, CI roles (plan, apply, deploy) |
+| `org/` | The founder, from the management account | Service control policies: no leaving the org, no root use, audit and detection cannot be switched off, state and keys protected, no IAM users |
 | `envs/shared/` | CI (`shared-infra` environment) | ECR repository and its KMS key |
 | `envs/staging/` | CI (`staging-infra` environment) | Network, ECS, RDS, SQS, S3, WAF, alarms, budget |
 | `envs/production/` | CI (`production-infra`, approval required) | Same as staging, Multi-AZ, NAT per AZ, cross-region backups |
