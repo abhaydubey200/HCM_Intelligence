@@ -21,6 +21,7 @@ build/
 # Node
 node_modules/
 frontend/dist/
+frontend/coverage/
 
 # Secrets and local settings: never commit
 .env
