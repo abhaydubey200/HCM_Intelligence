@@ -9,7 +9,11 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package \
  && java -Djarmode=tools -jar target/hcm-platform-*.jar extract --layers --launcher --destination /extract
 
 FROM eclipse-temurin:25-jre-noble AS runtime
-RUN groupadd --system app && useradd --system --gid app --home /app app
+# Apply OS security updates published after the base image was built (grype gate fails on fixable High).
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
 COPY --from=build --chown=app:app /extract/dependencies/ ./
 COPY --from=build --chown=app:app /extract/spring-boot-loader/ ./
