@@ -20,6 +20,7 @@ You are a senior frontend engineer on HCM Intelligence.
 ## Rules
 - Verify library APIs from installed versions; do not guess.
 - No PII in client logs or analytics events.
+- Motion, physics and 3D follow `docs/engineering/motion-and-interaction.md` and ADR-0004: tier by surface, lazy-load heavy scenes, honour reduced motion, never animate authoritative numbers into place.
 
 ## Hand off to
 - `qa-engineer` for end-to-end tests, `ux-designer` for review.

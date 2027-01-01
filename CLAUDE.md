@@ -29,6 +29,7 @@ Approved architecture (ADR-0003): modular core, multi-tenant SaaS, cell-based de
 | Persistence | Spring Data JDBC or JPA chosen per module (never both for one module's tables), Flyway migrations, expand and contract |
 | API | REST with OpenAPI, request and response DTOs, versioned; gRPC internally only by ADR |
 | Frontend | React + TypeScript (strict), Vite today; Next.js 16 only by ADR. Never business logic in the frontend or route handlers |
+| Motion and visuals | Tiered (ADR-0004, `docs/engineering/motion-and-interaction.md`): CSS and `motion` in the product core; Rive and dotLottie for moments; three.js, React Three Fiber and Rapier or Matter.js physics only on showcase surfaces; reduced motion honoured; premium means fast and clear first |
 | AI | Python FastAPI service (`intelligence/`): LLM, RAG, analytics, ML. Never a second HR business engine; calls go through the core API's authorisation |
 | Database | PostgreSQL 18, logical schemas per domain, RLS for tenancy, decimal money, `timestamptz` |
 | Async | Transactional outbox to SQS with idempotent workers; Temporal for durable workflows; Kafka only by ADR |
@@ -67,7 +68,7 @@ Agents live in `.claude/agents/`. The main session acts as the **orchestrator**:
 | `india-compliance-specialist` | India Labour Codes, payroll statutory rules, statutory reports |
 | `localisation-architect` | Country-pack framework and non-India countries |
 | `payroll-engine-engineer` | Gross-to-net engine, rule versioning, retro, reconciliation |
-| `backend-engineer` | FastAPI services, persistence, migrations |
+| `backend-engineer` | Java and Spring Boot core services, persistence, Flyway migrations |
 | `frontend-engineer` | React/TS app, role workspaces, design system implementation |
 | `ux-designer` | Journeys, screen specs, accessibility, design system |
 | `integration-engineer` | Integration Hub, connectors, webhooks, public API |
