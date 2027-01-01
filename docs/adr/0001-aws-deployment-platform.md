@@ -1,6 +1,6 @@
 # ADR-0001: Deploy on AWS with a multi-account landing zone and managed services
 
-Status: Proposed (founder to accept)
+Status: (application stack superseded by ADR-0003; AWS decisions stand) Proposed (founder to accept)
 Date: 2026-12-31
 Deciders: Founder; aws-cloud-architect, platform-architect, security-privacy-officer
 Traces to: Strategy baseline 2026-12-31 (deployment models, data residency), report amendment on async consolidation

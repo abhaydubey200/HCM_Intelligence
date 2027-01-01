@@ -13,7 +13,8 @@ Status: **Done** (built and passing in CI), **Partial**, **Founder** (needs the 
 | Item | Status | Notes |
 |---|---|---|
 | CI: lint, types, tests, coverage gate, PostgreSQL integration, tenant isolation | Done | `ci.yml` |
-| Migration check (upgrade, downgrade, re-upgrade) | Done | Alembic baseline with least-privilege `hcm_app` role |
+| Migration and tenant table checks | Done | Flyway baseline; Testcontainers suites prove RLS isolation as `hcm_app` and that every tenant table has forced, fail-closed RLS |
+| Module boundary and architecture rules | Done | Spring Modulith verification and ArchUnit in `./mvnw verify` |
 | Container build, non-root, smoke test, vulnerability scan | Done | grype fails on fixable high and critical |
 | Frontend lint, types, tests, build, npm audit | Done | React and TypeScript skeleton |
 | Secret scan, dependency audit, IaC policy scan | Done | gitleaks, pip-audit, checkov |

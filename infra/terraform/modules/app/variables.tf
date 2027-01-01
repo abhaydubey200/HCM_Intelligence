@@ -72,3 +72,9 @@ variable "alarm_email" {
   type        = string
   default     = ""
 }
+
+variable "app_db_password_version" {
+  description = "Increase to generate and store a new hcm_app password; the next deploy's migrate task applies it"
+  type        = number
+  default     = 1
+}

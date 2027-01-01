@@ -17,8 +17,8 @@ Used by build agents while coding and by `appsec-engineer` in `/sec-review`. Sta
 - [ ] Every endpoint has an explicit authorisation check; default deny.
 - [ ] Tenant comes from the authenticated context only, and queries run through the tenant session (RLS). New tenant table has an isolation test.
 - [ ] Object access checks the caller's scope (legal entity, department, reporting line), not only the role (IDOR).
-- [ ] Input validated with Pydantic models; no mass assignment of protected fields.
-- [ ] SQL through SQLAlchemy with bound parameters only.
+- [ ] Input validated with Bean Validation on request DTOs; entities never bound from requests (no mass assignment).
+- [ ] SQL through Spring Data or `JdbcTemplate` with bound parameters only; no string-built SQL.
 - [ ] Exports neutralise spreadsheet formulas (cells starting with =, +, -, @).
 - [ ] Outbound calls to tenant-supplied URLs go through the connector egress allow-list (SSRF).
 - [ ] Uploads: type and size limits, malware scan, private storage, short-lived signed URLs.

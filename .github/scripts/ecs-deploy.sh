@@ -27,8 +27,8 @@ register_with_image() {
 
 echo "::group::Migrations"
 MIGRATE_TD=$(register_with_image "$MIGRATE_FAMILY")
-if [ -f backend/alembic.ini ]; then OVERRIDE='{"containerOverrides":[{"name":"migrate","command":["alembic","upgrade","head"]}]}'
-else OVERRIDE='{"containerOverrides":[]}'; fi
+# The migrate task definition runs the image with profile 'migrate' (Flyway as schema owner, then hcm_app login).
+OVERRIDE='{"containerOverrides":[]}'
 TASK=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE --task-definition "$MIGRATE_TD" \
   --network-configuration "awsvpcConfiguration={subnets=[${SUBNETS}],securityGroups=[${SG}],assignPublicIp=DISABLED}" \
   --overrides "$OVERRIDE" --query 'tasks[0].taskArn' --output text)
@@ -49,7 +49,7 @@ echo "::endgroup::"
 
 echo "::group::Smoke test"
 for i in $(seq 1 20); do
-  if curl -fsS "${BASE_URL}/health/ready" | tee /tmp/ready.json | grep -q '"status":"ok"'; then
+  if curl -fsS "${BASE_URL}/readyz" | tee /tmp/ready.json | grep -q '"status":"UP"'; then
     echo; echo "${ENV_NAME} healthy on ${IMAGE}"
     echo "Deployed \`${IMAGE}\` to **${ENV_NAME}**" >> "$GITHUB_STEP_SUMMARY"
     exit 0

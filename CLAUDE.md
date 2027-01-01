@@ -12,7 +12,7 @@ This file is the project constitution. Every human and every agent working here 
 3. Universal workforce model: Person, Worker, Work Relationship, Employment, Position, Assignment, Legal Entity, Work Location, Payroll Relationship, Compensation are separate entities. Never model "employee" as one wide table.
 4. Effective dating everywhere HR history matters. Corrections never overwrite history; they create new versions with valid-time and transaction-time.
 5. Completed payroll results are immutable. Corrections are retro or off-cycle runs that reference the original.
-6. Money uses exact decimal types (Python `Decimal`, PostgreSQL `numeric`). Never float. Rounding rules come from the country pack, not code defaults.
+6. Money uses exact decimal types (Java `BigDecimal`, Python `Decimal` in the AI service, PostgreSQL `numeric`). Never float. Rounding rules come from the country pack, not code defaults.
 7. Every tenant-owned row carries `tenant_id`; RLS plus tenant-aware foreign keys enforce isolation. A query path that bypasses tenant scoping is a P0 defect.
 8. Domain events go through a transactional outbox. Consumers are idempotent.
 9. AI never decides payroll amounts, statutory compliance, termination, or final hiring. AI may analyse, explain, recommend, and initiate approved workflows, under the caller's permissions, with audit.
@@ -21,21 +21,38 @@ This file is the project constitution. Every human and every agent working here 
 
 ## 2. Architecture baseline (change only via ADR)
 
+Approved architecture (ADR-0003): modular core, multi-tenant SaaS, cell-based deployment, selective microservices, AI intelligence layer. Build the smallest architecture that meets present requirements; every item marked "by ADR" stays out until an ADR shows a measured need.
+
 | Area | Decision |
 |---|---|
-| Shape | Modular monolith, bounded contexts as Python packages with enforced import boundaries |
-| Backend | Python + FastAPI, SQLAlchemy 2.x, Pydantic v2 |
-| Frontend | React + TypeScript, shared design system |
-| Database | PostgreSQL, logical schemas per domain, RLS for tenancy |
-| Async | Celery for simple jobs; Temporal for long-running durable workflows (payroll runs, approvals) |
-| Events | Transactional outbox; Kafka/Redpanda only when an ADR justifies it |
-| Storage | S3-compatible object storage |
-| AI | Separate Python intelligence service, permission-aware retrieval, pgvector first |
-| Planes | Control plane (tenants, billing, entitlements, region) separate from data plane |
-| Cloud | AWS, ap-south-1 first; multi-account; ECS Fargate, RDS PostgreSQL, SQS, S3, KMS (ADR-0001) |
+| Core backend | Java 25 LTS, Spring Boot 4.2, Spring Modulith modular monolith, Maven (`backend/`). The system of record for all HR and payroll logic |
+| Persistence | Spring Data JDBC or JPA chosen per module (never both for one module's tables), Flyway migrations, expand and contract |
+| API | REST with OpenAPI, request and response DTOs, versioned; gRPC internally only by ADR |
+| Frontend | React + TypeScript (strict), Vite today; Next.js 16 only by ADR. Never business logic in the frontend or route handlers |
+| AI | Python FastAPI service (`intelligence/`): LLM, RAG, analytics, ML. Never a second HR business engine; calls go through the core API's authorisation |
+| Database | PostgreSQL 18, logical schemas per domain, RLS for tenancy, decimal money, `timestamptz` |
+| Async | Transactional outbox to SQS with idempotent workers; Temporal for durable workflows; Kafka only by ADR |
+| Cache, analytics, search | Valkey, ClickHouse, OpenSearch only by ADR; PostgreSQL search first |
+| Storage | S3-compatible object storage, tenant-scoped keys |
+| Planes and cells | Control plane (tenants, billing, entitlements, placement, region) separate from the tenant data plane; start with one production cell; tenant-to-cell placement metadata |
+| Observability | OpenTelemetry, Prometheus, Grafana; CloudWatch until then; no personal data in logs, labels or traces |
+| Cloud | AWS only, ap-south-1 first; multi-account; ECS Fargate, RDS PostgreSQL, SQS, S3, KMS (ADR-0001); Kubernetes only by ADR |
 | CI/CD | GitHub Actions, OIDC to AWS, build once and promote by digest, Terraform via CI only (ADR-0002) |
 
-ADRs live in `docs/adr/`. Template: `docs/adr/0000-template.md`.
+Forbidden without an ADR: another backend language or framework (no Go, Rust or Node.js business services, no new Python HR modules), another ORM, frontend framework, database, broker, cache or cloud, a new microservice, distributed transactions, a change to tenancy strategy, employee data ownership or authentication architecture. Every ADR covers decision, business reason, engineering justification, alternatives, performance, security, operations, cost, migration and rollback. Upgrade a major dependency only after checking official documentation, security support and compatibility; pin versions; never ship beta, snapshot or experimental releases.
+
+ADRs live in `docs/adr/` (template `0000-template.md`). Architecture documents: `docs/architecture/`, `docs/engineering/`, `docs/operations/`.
+
+### 2.1 Tenant security rules
+1. Tenant context comes from the authenticated identity and verified server-side membership, never from the browser (headers, path, body).
+2. Tenant-owned data is reached only through `TenantTransactions`, which applies `app.tenant_id` transaction-locally.
+3. Every tenant-owned table has `id`, `tenant_id`, `created_at`, `updated_at`, `created_by`, `updated_by`; tenant-scoped unique constraints, composite indexes and foreign keys; `ENABLE` and `FORCE ROW LEVEL SECURITY` with the fail-closed policy `tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid`.
+4. The API connects as `hcm_app` (no BYPASSRLS, owns nothing). Only the migrate task holds owner credentials.
+5. Cache keys, object storage keys, search indexes, jobs and AI retrieval are tenant-scoped. Administrative cross-tenant access is explicit, authorised and audited.
+6. A cross-tenant access defect blocks release.
+
+### 2.2 Enforcement in the build
+`./mvnw verify` runs Spring Modulith verification (module boundaries, no cycles), ArchUnit rules (no floating point, tenant access only through the tenancy module), Testcontainers tenant isolation tests as `hcm_app`, and the tenant table catalogue check. CI fails if those suites do not run. Never suppress a failing test to get a green build, and never report a test you did not run.
 
 ## 3. The agent team
 
@@ -127,7 +144,7 @@ Gates:
 ## 6. Definition of done
 
 - Acceptance criteria met and traced to a requirement ID.
-- Tests: unit, integration, tenant-isolation test for any new tenant-owned table.
+- Tests: unit, integration (Testcontainers), API contract, migration, tenant isolation for any new tenant-owned table, authorisation for any new endpoint, payroll golden datasets for payroll changes.
 - Migrations are reversible or have a documented forward-fix.
 - Audit events emitted for every state change on HR, payroll, or access data.
 - Docs updated (FRS section, API spec, ADR if a decision changed).
@@ -146,7 +163,7 @@ video/                proposal video pipeline
 
 Created when first used: `docs/delivery/`, `docs/regulatory/`, `docs/releases/`, `content/` (help and release notes), `sales/`, `marketing/`, `customers/`, `support/`, `operations/payroll/`, `legal/`, `finance/`. Customer personal data never goes in the repository; refer to records by ID.
 
-Code folders: `backend/` (walking skeleton: FastAPI, health probes, tenant-session helper, reference RLS isolation test), `infra/terraform/` (AWS), `.github/` (CI/CD). `frontend/` and `intelligence/` are created when their build starts.
+Code folders: `backend/` (core platform, Java and Spring Boot: probes, tenancy module, Flyway baseline, RLS isolation suite), `intelligence/` (AI service skeleton, Python FastAPI), `frontend/` (React skeleton), `infra/terraform/` (AWS), `.github/` (CI/CD), `tools/ci/` (constitution check).
 Also created when first used: `grc/`, `partners/`, `company/`, `analytics/`.
 
 ## 8. Writing style
