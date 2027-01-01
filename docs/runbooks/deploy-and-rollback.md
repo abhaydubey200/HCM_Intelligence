@@ -1,7 +1,7 @@
 # Deploy and rollback
 
 ## Normal release
-1. Merge to `main`; the Deploy workflow builds the image once, migrates and deploys staging, then smoke-tests `/health/ready`.
+1. Merge to `main`; the Deploy workflow builds the image once, migrates and deploys staging, then smoke-tests `/readyz`.
 2. Check staging. Confirm no customer payroll window is open.
 3. Tag the commit: `git tag v1.2.3 && git push origin v1.2.3`.
 4. Approve the `production` environment in GitHub Actions. The same image digest is deployed; a GitHub release records it.
@@ -12,4 +12,4 @@
 - Never roll back a migration that dropped data; restore instead ([restore-database.md](restore-database.md)).
 
 ## Checks after any production change
-- `/health/ready` returns `ok`; ALB 5xx alarm quiet; no messages in the jobs dead-letter queue.
+- `/readyz` returns `{"status":"UP"}`; ALB 5xx alarm quiet; no messages in the jobs dead-letter queue.
